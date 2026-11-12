@@ -31,6 +31,36 @@ export default function Scatter2D({ model, view, selected, pulse, onPick }) {
   }, []);
   useEffect(() => setZoom({ k: 1, x: 0, y: 0 }), [view.x, view.y, model]);
 
+  // THE SPACEMOUSE FLIES THE SCATTER (vendor/apk-graph-puck, owner 2026-11-11:
+  // "anything with a graph"): the visible stretch of unit space is
+  // [x − 1/k, x + 1/k] on each axis, one k for both, so the receiver zooms both
+  // together (uniform); slide pans, push down zooms in about the pointer, a
+  // button is the double-click's reset.
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  useEffect(() => {
+    const P = typeof window !== 'undefined' ? window.APKGraphPuck : null;
+    if (!P || typeof P.attach !== 'function' || !wrap.current) return undefined;
+    return P.attach({
+      el: wrap.current,
+      name: 'Viz 2D scatter',
+      uniform: true,
+      plotRect: () => {
+        const b = canvas.current ? canvas.current.getBoundingClientRect() : wrap.current.getBoundingClientRect();
+        return { left: b.left + M.l, top: b.top + M.t, width: Math.max(1, b.width - M.l - M.r), height: Math.max(1, b.height - M.t - M.b) };
+      },
+      getView: () => {
+        const z = zoomRef.current;
+        return { x: [z.x - 1 / z.k, z.x + 1 / z.k], y: [z.y - 1 / z.k, z.y + 1 / z.k] };
+      },
+      setView: (v) => {
+        const k = Math.max(1, Math.min(200, 2 / (v.x[1] - v.x[0])));
+        setZoom({ k, x: (v.x[0] + v.x[1]) / 2, y: (v.y[0] + v.y[1]) / 2 });
+      },
+      reset: () => setZoom({ k: 1, x: 0, y: 0 }),
+    });
+  }, []);
+
   const fx = model.field(view.x), fy = model.field(view.y);
   const pts = useMemo(() => {
     const sx = axisScale(fx, model.col(view.x)), sy = axisScale(fy, model.col(view.y));
