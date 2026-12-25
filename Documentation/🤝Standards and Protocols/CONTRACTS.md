@@ -51,6 +51,13 @@ web-ifc 0.0.78, MPL-2.0, served unmodified as separate files beside its licence 
 
 `npm test` (node tests and contract validation), `npm run build` (tests, then `vite build` to tracked `dist/`), `npm run contract`, `npm run shots -- <dir>`.
 
+## Developer scripts
+
+| Script | Arguments and variables |
+|---|---|
+| `scripts/screenshots.mjs [outDir] [payload.json]` | `PUPPETEER` = puppeteer folder, `CHROME` = browser, default `/usr/bin/google-chrome` (`:21-56`) |
+| `scripts/ifc-render.mjs [model.ifc] [out.png]` | the same variables; default model `test/fixtures/foreign-room.ifc` (`:23-46`) |
+
 ## Windows that open it
 
 OS displays `Viz_2D`, `Viz_3D`, `Viz_4D`, `Viz_Analyzer` (launcher this folder). SCANALYZER tabs frame the pages too (see the Scanalyzer tile repositories), as does the BIM library browser.
