@@ -36,7 +36,7 @@ This app has four viewers for data. The viewers draw any list of records. They r
 
 ![Analyzer with the demonstration records](../%F0%9F%93%B8Shots/analyzer-demo.png)
 
-The demonstration records are made-up stars.
+The demonstration records describe invented stars.
 
 ## Operate the viewers
 
