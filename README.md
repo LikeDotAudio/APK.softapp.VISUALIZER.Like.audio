@@ -1,7 +1,7 @@
 # 🔭 VISUALIZER.Like.audio
 
 > **Type**: Softapp — four viewer pages from one bundle, embedded by hosts in an iframe and driven over `viz.like.audio/host@1`.
-> **Windows**: OS displays `Scanalyzer_2D`, `Scanalyzer_3D`, `Scanalyzer_4D`, `Scanalyzer_Examiner` (their tiles live in `../VISUALIZER.2D-Graphs`, `.3D-PointCloud`, `.4D-FaceBall`, `.Examiner`).
+> **Windows**: OS displays `Viz_2D`, `Viz_3D`, `Viz_4D`, `Viz_Analyzer` open these pages. The `Scanalyzer_2D`, `_3D`, `_4D` and `_Examiner` windows (tiles in `../VISUALIZER.2D-Graphs`, `.3D-PointCloud`, `.4D-FaceBall`, `.Examiner`) show SCANALYZER tabs that frame them.
 
 Four viewers that look at **whatever records they are handed**. They know no dataset. A host sends
 `data` { records }, and the viewer reads every field from the values (number, time, category,
@@ -143,6 +143,8 @@ stayed in Scanalyzer, which is a host now.
 
 ## 📚 Wiki
 Principles, architecture and delivery: [Documentation/README.md](Documentation/README.md).
+
+**Documentation:** [Manual](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/MANUAL.md) · [Contracts](Documentation/%F0%9F%A4%9DStandards%20and%20Protocols/CONTRACTS.md) · [Character](Documentation/%F0%9F%8F%9BPhilosophy/CHARACTER.md) · [Ideas](Documentation/%F0%9F%92%A1Notes%20and%20Ideas/DEVELOPMENT-IDEAS.md)
 
 <!-- wiki:smoke -->
 **Smoke test** — ✅ PASS 6/6 since 2026-11-12 00:15 EST — [results](Documentation/%F0%9F%A7%A9Manual%20and%20Artifacts/SMOKE.md)
