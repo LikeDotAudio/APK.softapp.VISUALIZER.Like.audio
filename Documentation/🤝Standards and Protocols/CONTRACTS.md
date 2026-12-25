@@ -22,7 +22,7 @@ Message: `{ protocol, type, ...body }`.
 
 View keys: `x`, `y`, `z`, `color`, `size`, `shape`, `face`, `faceGroup`, `corners`, `signs`, `pull`, `cornerPull`, `outline`, `faceIntensity`, `axes`, `focus`. Field hints: `kind`, `label`, `unit`, `order`, `colors`, `hidden`, `group`.
 
-Rules: the viewer hears only its parent or opener (`hostWindow`) and answers the origin that last spoke. A receiver ignores unknown types and fields. Renaming or removing anything is `@2`. A fly frame stops after 200 ms without frames (`FLY_STALE_MS`, `src/viewers/Cloud3D.jsx:179`).
+Rules: the viewer hears its parent or opener (`hostWindow`) and its own window, with no origin allowlist, and posts to the origin its host last spoke from. Until the host has spoken it posts to `*`, so a framed viewer fed by `?src=`, `?demo` or a dropped file sends `fields`, `pick` and `select` to any parent (`src/core/bridge.mjs:43`-`63`). A receiver ignores unknown types and fields. Renaming or removing anything is `@2`. A fly frame stops after 200 ms without frames (`FLY_STALE_MS`, `src/viewers/Cloud3D.jsx:179`).
 
 ## Viewer needs (`src/core/viewers.mjs`)
 
@@ -41,7 +41,7 @@ Version `1.0.0`.
 
 ## URL parameters and files
 
-`?demo`, `?src=<url>` (array or `{records, schema?}`), `?ifc=<url>` (3d only) (`src/shell/ViewerApp.jsx`). Dropped files: JSON, CSV (header row, quoted fields, `src/core/csv.mjs`), `.ifc` on 3D.
+`?demo`, `?src=<url>` (array or `{records, schema?}`), `?ifc=<url>` (3d only) (`src/shell/ViewerApp.jsx`). Dropped files: JSON (an array, `{records, schema?, title?}`, or an object whose first array of objects is taken, `bridge.mjs:87`), CSV or TSV (header row, quoted fields; any text not starting `[` or `{`, `src/core/csv.mjs`), `.ifc` on 3D.
 
 ## Third party
 
@@ -61,3 +61,41 @@ web-ifc 0.0.78, MPL-2.0, served unmodified as separate files beside its licence 
 ## Windows that open it
 
 OS displays `Viz_2D`, `Viz_3D`, `Viz_4D`, `Viz_Analyzer` (launcher this folder). SCANALYZER tabs frame the pages too (see the Scanalyzer tile repositories), as does the BIM library browser.
+
+## How records are read (`src/core/infer.mjs`)
+
+| Input | Field |
+| --- | --- |
+| nested object | dotted path, 5 levels |
+| array of strings | joined with `, ` |
+| array of objects | `path.length` and `path[].key Σ` per numeric key |
+| array of numbers | vector; 2 to 6 wide adds `name[i]`, 3 or more adds `name · PC1` to `PC3` (`:212`) |
+
+A kind is decided when 90% of values agree; a string field is a category up to 512 distinct values unless nearly unique (`:77`). A hint `kind` wins; `order` or `colors` alone makes a category. The record id is `schema.id`, else an `id`-kind field, else the index; `select.ids` are matched as strings. A missing value is drawn at the centre.
+
+`fields[]` entries are `name`, `kind`, `count`, and where present `label`, `distinct`, `min`, `max`, `dims` (`:375`). The only `error` code sent is `too-few-fields` (`src/shell/ViewerApp.jsx:95`).
+
+## View defaults and limits
+
+`signs` `[1,1,1]`; 4D `pull` 0.85 (0 to 2), `cornerPull` 0.6, `outline` 0.75, `faceIntensity` 1; `corners` at most 6. The 32 faces are 12 pentagons then 20 hexagons, dealt in the declared `order` first; later values share the last face (`src/viewers/FaceBall4D.jsx:48`).
+
+## Input
+
+Arrow keys move the pick to the nearest point (2D, 3D). 2D: wheel zooms 1 to 200 times, drag pans, double-click resets. A `fly` frame axis under 0.002 is ignored.
+
+## Page globals and module exports
+
+- `<body data-viewer>`: `2d`, `3d`, `4d`, `analyzer`, or `index` (`src/main.jsx`).
+- `window.__vizSent`: the last 50 messages the viewer sent (`bridge.mjs:69`).
+- `window.APKGraphPuck.attach({el, name, uniform, plotRect, getView, setView, reset})` (`Scatter2D.jsx:41`).
+- `window.APKWebIfc.meshes(input)` gives `{meshes:[{expressID,type,name,positions,indices}], schema, version}`; positions are mm, Z up (`src/core/ifcModel.mjs`).
+- `bridge.mjs`: `PROTOCOL`, `message`, `hostWindow`, `connectViewer`, `fetchData`, `asData`.
+- `contract/validate.mjs`: `validate`, `validateMessage`, `messageTypes`, `checkSamples`; it implements a subset of JSON Schema and throws on any other keyword. `node contract/validate.mjs` exits 1 on a bad sample. `python3 scripts/write-contract.py --check` exits 1 when the schema JSON is stale.
+
+No `localStorage` or `sessionStorage` is used.
+
+## Audit coverage
+
+Read: `README.md`, `package.json`, `vite.config.js`, `.gitignore`, `LICENSE`, the five `*.html` pages, all of `src/` (core, shell, viewers, `main.jsx`, `styles.css`), `scripts/` (all three), `contract/validate.mjs`, `test/contract.test.mjs`, `test/ifcModel.test.mjs`, `test/infer.test.mjs`, `test/solid.test.mjs`. `contract/host@1/samples.json` and `test/fixtures/foreign-room.ifc` sampled.
+
+Not read: `contract/host@1/host.schema.json` (the output of `write-contract.py`, which was read), `test/fixtures/foreign-room.meshes.json`, `package-lock.json`, `dist/` (build output, not compared with `src/`), `public/vendor/`, the other `Documentation/` pages and screenshots. No test or build was run.
